@@ -1,5 +1,7 @@
 # Regression trace checks
 
+[Release 1.0.0](https://github.com/PhilippGoetzinger/regression-trace-checks/releases/tag/v1.0.0) · [Software DOI · 10.5281/zenodo.25833673](https://doi.org/10.5281/zenodo.25833673)
+
 A warning appears twice on the console. After a fix, it appears once. Did the recorder still receive it?
 
 This small Python checker tests a specific promise about an edit. Choose the occurrence to delete in advance, then check the remaining events, their arguments, their order and any setup values you care about.

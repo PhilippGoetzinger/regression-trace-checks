@@ -1,12 +1,14 @@
 cff-version: 1.2.0
+doi: 10.5281/zenodo.25833673
 message: "Cite this software for the standalone checker. Cite the linked Zenodo archive for the original research materials."
-title: "Regression trace checks"
+title: "Regression trace checks: testing whether a duplicate removal preserves the event sequence"
 type: software
 version: "1.0.0"
 date-released: 2026-12-31
 authors:
   - family-names: Goetzinger
     given-names: Philipp
+    orcid: "https://orcid.org/0009-0005-2495-7207"
 repository-code: "https://github.com/PhilippGoetzinger/regression-trace-checks"
 license: CC-BY-4.0
 references:
