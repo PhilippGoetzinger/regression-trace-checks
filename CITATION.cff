@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Cite this software for the standalone checker. Cite the linked Zenodo archive for the original research materials."
+title: "Regression trace checks"
+type: software
+version: "1.0.0"
+date-released: 2026-12-31
+authors:
+  - family-names: Goetzinger
+    given-names: Philipp
+repository-code: "https://github.com/PhilippGoetzinger/regression-trace-checks"
+license: CC-BY-4.0
+references:
+  - type: data
+    authors:
+      - family-names: Goetzinger
+        given-names: Philipp
+    title: 'Replication data and code for "What Regression Tests Can Miss When Software Removes a Duplicate Operation"'
+    doi: 10.5281/zenodo.25670888
+    version: "2"
+    year: 2026

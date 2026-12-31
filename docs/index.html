@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One log line, two destinations · Regression trace checks</title>
+<style>
+:root {
+  --ink:#192e37; --paper:#f6f5ef; --muted:#4e6469; --line:#b7c3ba;
+  --good:#086553; --bad:#a4371e; --green:#dbefe4; --red:#ffdfd3;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+* {box-sizing:border-box}
+body {margin:0 auto; max-width:1100px; padding:24px clamp(18px,5vw,62px); color:var(--ink);
+  background:var(--paper); font:17px/1.5 system-ui,sans-serif}
+header,footer,.row,.controls,.check {display:flex; align-items:center}
+header,footer {justify-content:space-between; gap:12px; flex-wrap:wrap; font:14px/1.4 var(--mono)}
+header {padding-bottom:14px; border-bottom:2px solid}
+header strong {display:flex; align-items:center; gap:12px}
+svg {color:var(--good)}
+a {color:var(--good); text-underline-offset:3px}
+h1 {font:normal clamp(38px,5vw,62px)/1.07 Georgia,serif; letter-spacing:-.04em; margin:34px 0 12px}
+p {margin:8px 0; max-width:75ch}
+code,.stage,output,.check span {font:15px/1.5 var(--mono)}
+.controls {gap:8px; flex-wrap:wrap; margin:24px 0 16px}
+button,select {font:inherit; font-size:15px; color:inherit; padding:9px 13px; border:1px solid #798d88;
+  background:transparent; border-radius:4px; cursor:pointer}
+button:hover,select:hover {background:#e2ebe4}
+button[aria-pressed=true] {background:var(--ink); color:white; border-color:var(--ink)}
+:focus-visible {outline:3px solid #1674b6; outline-offset:3px}
+.board {border-top:1px solid var(--ink); border-bottom:1px solid var(--ink)}
+.row {gap:14px; min-height:68px; padding:10px 0; flex-wrap:wrap}
+.row+.row {border-top:1px dashed var(--line)}
+.row strong {width:112px}
+.trace {flex:1; display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+.stage {display:inline-block; padding:5px 10px; background:#e2e8e4; border-radius:2px}
+del.stage {background:var(--red); color:var(--bad); text-decoration-thickness:2px}
+.arrow {color:#687c7a}
+.level {font:14px var(--mono); color:var(--muted)}
+.checks {display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:24px 0 14px}
+.check {flex-wrap:wrap; gap:8px; font-size:16px}
+.check span {font-weight:bold; padding:3px 8px; border-radius:3px; color:var(--good); background:var(--green)}
+.check span.fail {color:var(--bad); background:var(--red)}
+#verdict {font:normal clamp(25px,3vw,34px)/1.15 Georgia,serif; margin:20px 0 10px}
+#reason {min-height:3em}
+details {margin:18px 0; padding:13px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+summary {cursor:pointer; font-weight:600}
+pre {white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; font-size:14px; background:#e7ebe5; padding:12px}
+footer {padding:8px 0; color:var(--muted)}
+@media(max-width:730px) {
+  .row {display:grid; grid-template-columns:1fr auto; gap:8px}
+  .trace {grid-row:2; grid-column:1/-1; gap:4px}
+  .stage {padding:4px 6px; font-size:14px}
+  .checks {grid-template-columns:1fr; gap:8px}
+  .controls button {flex-grow:1; padding:8px}
+  #reason {min-height:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg width="37" height="18" viewBox="0 0 37 18" aria-hidden="true">
+    <path d="M2 5h32M2 14h18" stroke="currentColor" stroke-width="2"/>
+    <path d="M2 5h32M2 14h18" stroke="currentColor" stroke-dasharray="4 10" stroke-width="7"/>
+  </svg>Regression trace checks</strong>
+  <a href="https://github.com/PhilippGoetzinger/regression-trace-checks">Python source</a>
+</header>
+<main>
+<h1>One log line, two destinations</h1>
+<p>A warning goes to the console twice and the recorder once. Delete the <strong>last console call</strong>.
+Keep the other calls in order and leave the initial logging level at <code>INFO</code>.</p>
+<div class="controls" role="group" aria-label="Choose a proposed fix">
+  <button type="button" data-edit="drop" aria-pressed="true">Lose recorder</button>
+  <button type="button" data-edit="flip" aria-pressed="false">Swap calls</button>
+  <button type="button" data-edit="cut" aria-pressed="false">Remove duplicate</button>
+  <button type="button" data-edit="keep" aria-pressed="false">Leave both</button>
+</div>
+<section class="board" aria-label="Compare the original and revised traces">
+  <div class="row"><strong>Original</strong>
+    <div class="trace">
+      <span class="stage">console</span><span class="arrow">→</span>
+      <span class="stage">recorder</span><span class="arrow">→</span>
+      <del class="stage">console</del>
+    </div><span class="level">Level INFO</span>
+  </div>
+  <div class="row"><strong>Expected</strong>
+    <div class="trace"><span class="stage">console</span><span class="arrow">→</span><span class="stage">recorder</span></div>
+    <span class="level">Level INFO</span>
+  </div>
+  <div class="row"><strong>Proposed</strong><div id="trace" class="trace"></div>
+    <label class="level">Level
+      <select id="level" aria-label="Proposed logging level">
+        <option value="INFO" selected>INFO</option><option value="WARNING">WARNING</option><option value="ERROR">ERROR</option>
+      </select>
+    </label>
+  </div>
+</section>
+<div aria-live="polite" aria-atomic="true">
+  <div class="checks">
+    <div class="check"><span id="count"></span> One console call</div>
+    <div class="check"><span id="order"></span> Exact sequence</div>
+    <div class="check"><span id="setup"></span> Same level</div>
+  </div>
+  <h2 id="verdict"></h2>
+  <p id="reason"></p>
+</div>
+<details>
+  <summary>Check this example in Python</summary>
+  <p>Save the JSON below as <code>trace.json</code> in the project folder. Run <code>python3 regression_trace_checks.py trace.json</code>.</p>
+  <pre id="payload"></pre>
+  <p>These are constructed route traces. To check actual delivery, capture and assert the output at each destination separately.</p>
+</details>
+<noscript>Enable JavaScript to change the proposed fix or run the supplied Python examples.</noscript>
+</main>
+<footer><span>Philipp Goetzinger · CC BY 4.0</span><a href="https://doi.org/10.5281/zenodo.25670888">Research archive on Zenodo</a></footer>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const before = ["console", "recorder", "console"];
+const edits = {
+  drop: ["console"],
+  flip: ["recorder", "console"],
+  cut: ["console", "recorder"],
+  keep: before
+};
+const explanations = {
+  drop: "The console count passes, but the edit also removed the recorder. A test that watches only the console would miss that loss.",
+  flip: "Both calls remain, but the recorder now runs first. This sequence would match deleting the first console call instead of the last.",
+  cut: "The two calls remain in the specified order.",
+  keep: "The console still receives two calls. The proposed trace contains the original duplicate."
+};
+const buttons = document.querySelectorAll("[data-edit]");
+let selected = "drop";
+
+function showCheck(id, ok) {
+  const marker = byId(id);
+  marker.textContent = ok ? "Pass" : "Fail";
+  marker.classList.toggle("fail", !ok);
+}
+
+function render() {
+  const candidate = edits[selected];
+  const level = byId("level").value;
+  const count = candidate.filter(event => event === "console").length === 1;
+  const expected = before.slice(0, 2);
+  const order = candidate.length === expected.length && candidate.every((event, i) => event === expected[i]);
+  const setup = level === "INFO";
+  const trace = byId("trace");
+  trace.replaceChildren();
+  candidate.forEach((event, i) => {
+    if (i) {
+      const arrow = document.createElement("span");
+      arrow.className = "arrow";
+      arrow.textContent = "→";
+      trace.append(arrow);
+    }
+    const label = document.createElement("span");
+    label.className = "stage";
+    label.textContent = event;
+    trace.append(label);
+  });
+  buttons.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.edit === selected)));
+  showCheck("count", count);
+  showCheck("order", order);
+  showCheck("setup", setup);
+  byId("verdict").textContent = count && order && setup ? "The trace matches." :
+    !order ? {drop: "The recorder is gone.", flip: "The order changed.", keep: "The duplicate remains."}[selected]
+    : "The logging level changed.";
+  byId("reason").textContent = explanations[selected] + (setup ? "" :
+    " The new threshold also filters out " + (level === "ERROR" ? "info and warning messages." : "info messages."));
+  byId("payload").textContent = JSON.stringify({original: before, remove: 2, candidate, setup: "INFO", new_setup: level}, null, 2);
+}
+buttons.forEach(btn => btn.addEventListener("click", () => { selected = btn.dataset.edit; render(); }));
+byId("level").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

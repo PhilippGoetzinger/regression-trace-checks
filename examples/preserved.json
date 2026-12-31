@@ -1,0 +1,7 @@
+{
+  "original": ["console", "recorder", "console"],
+  "remove": 2,
+  "candidate": ["console", "recorder"],
+  "setup": "INFO",
+  "new_setup": "INFO"
+}
